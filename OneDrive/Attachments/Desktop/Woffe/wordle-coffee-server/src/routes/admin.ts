@@ -1022,4 +1022,257 @@ router.post('/admins', adminAuthMiddleware, superAdminOnly, async (req: AdminReq
   }
 });
 
+// ============ KYC Verification Management ============
+
+// List pending KYC verifications
+router.get('/kyc', adminAuthMiddleware, async (req: AdminRequest, res: Response) => {
+  const { status, limit = 50, offset = 0 } = req.query;
+
+  try {
+    let query = `
+      SELECT k.*, u.email as user_email, u.display_name as user_display_name,
+             u.total_redeemed_cents
+      FROM kyc_verifications k
+      JOIN users u ON k.user_id = u.id
+    `;
+    const params: (string | number)[] = [];
+    let paramIndex = 1;
+
+    if (status) {
+      query += ` WHERE k.status = $${paramIndex}`;
+      params.push(status as string);
+      paramIndex++;
+    }
+
+    query += ` ORDER BY k.created_at DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
+    params.push(Number(limit), Number(offset));
+
+    const result = await pool.query(query, params);
+
+    res.json({
+      verifications: result.rows.map(row => ({
+        id: row.id,
+        userId: row.user_id,
+        userEmail: row.user_email,
+        userDisplayName: row.user_display_name,
+        userTotalRedeemed: row.total_redeemed_cents,
+        status: row.status,
+        verificationMethod: row.verification_method,
+        fullLegalName: row.full_legal_name,
+        createdAt: row.created_at,
+        reviewedAt: row.reviewed_at,
+        rejectionReason: row.rejection_reason,
+      })),
+      limit: Number(limit),
+      offset: Number(offset),
+    });
+  } catch (error) {
+    console.error('List KYC error:', error);
+    res.status(500).json({ error: 'Failed to list verifications' });
+  }
+});
+
+// Approve KYC verification
+router.post('/kyc/:id/approve', adminAuthMiddleware, async (req: AdminRequest, res: Response) => {
+  const { notes } = req.body;
+
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    // Get verification
+    const verificationResult = await client.query(
+      'SELECT * FROM kyc_verifications WHERE id = $1 AND status = $2',
+      [req.params.id, 'pending']
+    );
+
+    if (verificationResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Verification not found or not pending' });
+    }
+
+    const verification = verificationResult.rows[0];
+
+    // Update verification
+    await client.query(
+      `UPDATE kyc_verifications
+       SET status = 'approved', reviewed_by = $1, reviewed_at = NOW(), notes = $2
+       WHERE id = $3`,
+      [req.admin!.id, notes || null, req.params.id]
+    );
+
+    // Update user's KYC status
+    await client.query(
+      `UPDATE users
+       SET kyc_verified = TRUE, kyc_verified_at = NOW(), kyc_verification_method = $1
+       WHERE id = $2`,
+      [verification.verification_method, verification.user_id]
+    );
+
+    await client.query('COMMIT');
+
+    await logAdminAction({
+      adminId: req.admin!.id,
+      action: 'kyc_approved',
+      targetType: 'kyc',
+      targetId: req.params.id,
+      details: { userId: verification.user_id },
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, message: 'KYC verification approved' });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('Approve KYC error:', error);
+    res.status(500).json({ error: 'Failed to approve verification' });
+  } finally {
+    client.release();
+  }
+});
+
+// Reject KYC verification
+router.post('/kyc/:id/reject', adminAuthMiddleware, async (req: AdminRequest, res: Response) => {
+  const { reason } = req.body;
+
+  if (!reason) {
+    return res.status(400).json({ error: 'Rejection reason is required' });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE kyc_verifications
+       SET status = 'rejected', reviewed_by = $1, reviewed_at = NOW(), rejection_reason = $2
+       WHERE id = $3 AND status = 'pending'
+       RETURNING user_id`,
+      [req.admin!.id, reason, req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(400).json({ error: 'Verification not found or not pending' });
+    }
+
+    await logAdminAction({
+      adminId: req.admin!.id,
+      action: 'kyc_rejected',
+      targetType: 'kyc',
+      targetId: req.params.id,
+      details: { userId: result.rows[0].user_id, reason },
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, message: 'KYC verification rejected' });
+  } catch (error) {
+    console.error('Reject KYC error:', error);
+    res.status(500).json({ error: 'Failed to reject verification' });
+  }
+});
+
+// ============ Fraud Flag Management ============
+
+// List flagged users
+router.get('/flagged-users', adminAuthMiddleware, async (req: AdminRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT u.id, u.email, u.display_name, u.flag_reason, u.flagged_at,
+              u.total_redeemed_cents, u.coffee_credits_cents,
+              (SELECT COUNT(*) FROM matches WHERE (player1_id = u.id OR player2_id = u.id) AND status = 'completed') as total_matches,
+              (SELECT COUNT(*) FROM matches WHERE winner_id = u.id) as total_wins
+       FROM users u
+       WHERE u.flagged_for_review = TRUE
+       ORDER BY u.flagged_at DESC`
+    );
+
+    res.json({
+      users: result.rows.map(row => ({
+        id: row.id,
+        email: row.email,
+        displayName: row.display_name,
+        flagReason: row.flag_reason,
+        flaggedAt: row.flagged_at,
+        totalRedeemedCents: row.total_redeemed_cents,
+        coffeeCreditsCents: row.coffee_credits_cents,
+        totalMatches: parseInt(row.total_matches),
+        totalWins: parseInt(row.total_wins),
+        winRate: row.total_matches > 0
+          ? ((parseInt(row.total_wins) / parseInt(row.total_matches)) * 100).toFixed(1) + '%'
+          : 'N/A',
+      })),
+    });
+  } catch (error) {
+    console.error('List flagged users error:', error);
+    res.status(500).json({ error: 'Failed to list flagged users' });
+  }
+});
+
+// Clear user flag
+router.post('/users/:id/clear-flag', adminAuthMiddleware, async (req: AdminRequest, res: Response) => {
+  const { notes } = req.body;
+
+  try {
+    const result = await pool.query(
+      `UPDATE users
+       SET flagged_for_review = FALSE, flag_reason = NULL, flagged_at = NULL
+       WHERE id = $1 AND flagged_for_review = TRUE
+       RETURNING id, email`,
+      [req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(400).json({ error: 'User not found or not flagged' });
+    }
+
+    await logAdminAction({
+      adminId: req.admin!.id,
+      action: 'flag_cleared',
+      targetType: 'user',
+      targetId: req.params.id,
+      details: { notes },
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, message: 'User flag cleared' });
+  } catch (error) {
+    console.error('Clear flag error:', error);
+    res.status(500).json({ error: 'Failed to clear flag' });
+  }
+});
+
+// Manually flag a user
+router.post('/users/:id/flag', adminAuthMiddleware, async (req: AdminRequest, res: Response) => {
+  const { reason } = req.body;
+
+  if (!reason) {
+    return res.status(400).json({ error: 'Flag reason is required' });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE users
+       SET flagged_for_review = TRUE, flag_reason = $1, flagged_at = NOW(), flagged_by = $2
+       WHERE id = $3
+       RETURNING id, email`,
+      [reason, req.admin!.id, req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    await logAdminAction({
+      adminId: req.admin!.id,
+      action: 'user_flagged',
+      targetType: 'user',
+      targetId: req.params.id,
+      details: { reason },
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, message: 'User flagged for review' });
+  } catch (error) {
+    console.error('Flag user error:', error);
+    res.status(500).json({ error: 'Failed to flag user' });
+  }
+});
+
 export default router;
