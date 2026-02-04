@@ -1,0 +1,94 @@
+# Marketing & Creative Agencies Niche Configuration
+# For marketing, digital, creative, SEO, and consulting agencies
+
+slug: agencies
+name: Marketing & Creative Agencies
+description: B2B service agencies including marketing, creative, digital, and consulting firms
+
+search:
+  keywords:
+    - "marketing agency"
+    - "digital agency"
+    - "creative agency"
+    - "SEO agency"
+    - "advertising agency"
+    - "PR agency"
+    - "branding agency"
+    - "social media agency"
+    - "web design agency"
+    - "content marketing agency"
+    - "PPC agency"
+    - "growth marketing agency"
+
+  excluded_keywords:
+    - "freelancer"
+    - "job posting"
+    - "hiring"
+    - "recruitment"
+    - "we are hiring"
+
+  business_types:
+    - "Marketing Agency"
+    - "Creative Agency"
+    - "Digital Agency"
+    - "Advertising Agency"
+    - "Consulting Firm"
+
+  locations:
+    - "nationwide"
+
+target_roles:
+  title_contains:
+    - "Founder"
+    - "CEO"
+    - "Managing Director"
+    - "Partner"
+    - "Creative Director"
+    - "Marketing Director"
+    - "Head of"
+    - "VP"
+  seniority:
+    - "C-Level"
+    - "VP"
+    - "Director"
+
+sources:
+  primary:
+    - google_maps
+    - linkedin_company
+  secondary:
+    - website_scraper
+
+enrichment:
+  email_discovery: true
+  phone_verification: true
+  company_size: true
+  tech_stack_detection: false
+
+scoring:
+  has_verified_email: 25
+  is_decision_maker: 25
+  has_website: 15
+  has_linkedin: 15
+  has_employee_count: 10
+  has_phone: 10
+
+rate_limits:
+  max_companies_per_run: 300
+  max_contacts_per_company: 10
+  enrichment_batch_size: 50
+
+export:
+  default_format: csv
+  include_fields:
+    - name
+    - domain
+    - website
+    - email
+    - phone
+    - linkedin_url
+    - employee_count_range
+    - industry
+    - city
+    - state
+    - quality_score

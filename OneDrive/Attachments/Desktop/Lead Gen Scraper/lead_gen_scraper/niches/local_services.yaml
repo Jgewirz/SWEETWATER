@@ -1,0 +1,103 @@
+# Local Services Niche Configuration
+# For restaurants, salons, clinics, home services, etc.
+
+slug: local_services
+name: Local Service Businesses
+description: Location-based service businesses with physical addresses
+
+search:
+  keywords:
+    - "restaurant"
+    - "hair salon"
+    - "dental clinic"
+    - "auto repair"
+    - "gym fitness"
+    - "spa massage"
+    - "veterinarian"
+    - "plumber"
+    - "electrician"
+    - "HVAC contractor"
+    - "landscaping"
+    - "cleaning service"
+
+  excluded_keywords:
+    - "hiring"
+    - "job"
+    - "career"
+    - "franchise opportunity"
+
+  business_types:
+    - "Restaurant"
+    - "Salon"
+    - "Clinic"
+    - "Repair Shop"
+    - "Gym"
+    - "Spa"
+    - "Contractor"
+
+  locations:
+    - "New York, NY"
+    - "Los Angeles, CA"
+    - "Chicago, IL"
+    - "Houston, TX"
+    - "Phoenix, AZ"
+    - "Philadelphia, PA"
+    - "San Antonio, TX"
+    - "San Diego, CA"
+    - "Dallas, TX"
+    - "Austin, TX"
+
+  radius_miles: 25
+
+target_roles:
+  title_contains:
+    - "Owner"
+    - "Manager"
+    - "General Manager"
+    - "Office Manager"
+    - "Practice Manager"
+  seniority:
+    - "C-Level"
+    - "Director"
+    - "Manager"
+
+sources:
+  primary:
+    - google_maps
+    - yelp
+  secondary:
+    - website_scraper
+
+enrichment:
+  email_discovery: true
+  phone_verification: true
+  tech_stack_detection: false
+
+scoring:
+  has_verified_phone: 30
+  has_email: 15
+  has_verified_email: 15
+  high_rating: 15
+  many_reviews: 10
+  has_address: 10
+  has_website: 5
+
+rate_limits:
+  max_companies_per_run: 500
+  max_contacts_per_company: 5
+  enrichment_batch_size: 50
+
+export:
+  default_format: csv
+  include_fields:
+    - name
+    - phone
+    - email
+    - address
+    - city
+    - state
+    - website
+    - google_rating
+    - google_review_count
+    - industry
+    - quality_score

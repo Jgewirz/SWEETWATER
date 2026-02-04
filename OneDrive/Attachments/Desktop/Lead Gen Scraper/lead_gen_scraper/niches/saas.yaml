@@ -1,0 +1,85 @@
+# SaaS Niche - Software companies, startups, tech businesses
+slug: saas
+name: SaaS & Software Companies
+description: B2B SaaS, software startups, tech companies
+
+search:
+  keywords:
+    - saas company
+    - software company
+    - tech startup
+    - B2B software
+    - enterprise software
+    - cloud software
+    - fintech startup
+    - HR software
+    - CRM software
+    - project management software
+    - AI startup
+    - automation software
+  excluded_keywords:
+    - consulting
+    - services only
+  business_types:
+    - saas
+    - software
+    - technology
+    - fintech
+    - AI/ML
+  locations:
+    - San Francisco, CA
+    - New York, NY
+    - Austin, TX
+    - Seattle, WA
+    - Boston, MA
+    - Denver, CO
+    - Remote
+
+target_roles:
+  primary:
+    - founder
+    - CEO
+    - CTO
+    - VP Engineering
+    - VP Sales
+  secondary:
+    - head of product
+    - director of engineering
+    - CMO
+    - head of growth
+  seniority_levels:
+    - C-Level
+    - VP
+    - Director
+
+sources:
+  linkedin_company:
+    enabled: true
+    priority: 1
+    max_results: 150
+  website_scraper:
+    enabled: true
+    priority: 2
+    max_results: 100
+  google_maps:
+    enabled: false
+
+enrichment:
+  email_verification: true
+  phone_verification: false
+  social_enrichment: true
+  linkedin_enrichment: true
+  tech_stack_detection: true
+  funding_data: true
+
+scoring:
+  weights:
+    has_email: 20
+    has_website: 15
+    has_linkedin: 20
+    has_funding: 15
+    team_size_50plus: 10
+    tech_stack_modern: 10
+    has_social: 5
+    has_phone: 5
+  minimum_score: 45

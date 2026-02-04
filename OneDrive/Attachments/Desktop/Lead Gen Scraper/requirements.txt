@@ -1,0 +1,36 @@
+# Lead Gen Scraper - Dependencies
+# High-performance leads finder with Apify integration
+
+# Web Framework
+fastapi>=0.104.0
+uvicorn>=0.24.0
+
+# Database
+asyncpg>=0.29.0
+redis>=5.0.0
+
+# Configuration
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+
+# HTTP & Scraping
+httpx>=0.25.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+apify-client>=1.6.0
+
+# Browser Automation (backup)
+playwright>=1.40.0
+
+# Data Processing
+pyyaml>=6.0.0
+
+# Validation
+phonenumbers>=8.13.0
+email-validator>=2.1.0
+dnspython>=2.4.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0

@@ -1,0 +1,99 @@
+# Ecommerce & DTC Brands Niche Configuration
+# For online stores, Shopify merchants, DTC brands
+
+slug: ecommerce
+name: Ecommerce & DTC Brands
+description: Online stores and direct-to-consumer brands, including Shopify merchants
+
+search:
+  keywords:
+    - "shopify store"
+    - "ecommerce brand"
+    - "online store"
+    - "DTC brand"
+    - "direct to consumer"
+    - "online boutique"
+    - "clothing store online"
+    - "beauty brand"
+    - "skincare brand"
+    - "supplement brand"
+    - "fashion brand"
+    - "home goods store"
+
+  excluded_keywords:
+    - "wholesale only"
+    - "b2b only"
+    - "dropshipping course"
+    - "how to start"
+
+  tech_filters:
+    - "Shopify"
+    - "WooCommerce"
+    - "BigCommerce"
+    - "Magento"
+    - "Squarespace Commerce"
+
+  business_types:
+    - "E-commerce"
+    - "DTC Brand"
+    - "Online Retailer"
+    - "Fashion Brand"
+    - "Beauty Brand"
+
+  locations:
+    - "nationwide"
+
+target_roles:
+  title_contains:
+    - "Founder"
+    - "CEO"
+    - "Owner"
+    - "Marketing Director"
+    - "CMO"
+    - "Head of Marketing"
+    - "Growth"
+    - "Ecommerce Manager"
+  seniority:
+    - "C-Level"
+    - "VP"
+    - "Director"
+
+sources:
+  primary:
+    - website_scraper
+    - linkedin_company
+  secondary:
+    - google_maps
+
+enrichment:
+  email_discovery: true
+  phone_verification: false
+  tech_stack_detection: true
+  company_size: true
+
+scoring:
+  has_verified_email: 25
+  is_decision_maker: 20
+  has_tech_stack: 15
+  has_website: 15
+  has_linkedin: 10
+  has_employee_count: 10
+  has_phone: 5
+
+rate_limits:
+  max_companies_per_run: 500
+  max_contacts_per_company: 5
+  enrichment_batch_size: 100
+
+export:
+  default_format: csv
+  include_fields:
+    - name
+    - domain
+    - website
+    - email
+    - linkedin_url
+    - technologies
+    - employee_count_range
+    - industry
+    - quality_score

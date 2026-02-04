@@ -1,0 +1,83 @@
+# Healthcare Niche - Medical practices, clinics, healthcare providers
+slug: healthcare
+name: Healthcare Providers
+description: Medical practices, dental offices, clinics, healthcare facilities
+
+search:
+  keywords:
+    - medical practice
+    - dental office
+    - dermatology clinic
+    - plastic surgery
+    - orthodontist
+    - chiropractic
+    - physical therapy
+    - optometrist
+    - urgent care
+    - medical spa
+    - veterinary clinic
+    - mental health practice
+    - pediatric clinic
+  excluded_keywords:
+    - hospital system
+    - government facility
+  business_types:
+    - medical
+    - dental
+    - dermatology
+    - chiropractic
+    - therapy
+    - veterinary
+    - mental health
+  locations:
+    - New York, NY
+    - Los Angeles, CA
+    - Chicago, IL
+    - Houston, TX
+    - Phoenix, AZ
+    - Dallas, TX
+    - San Diego, CA
+
+target_roles:
+  primary:
+    - practice owner
+    - medical director
+    - office manager
+  secondary:
+    - administrator
+    - operations director
+    - managing partner
+  seniority_levels:
+    - C-Level
+    - Director
+    - Manager
+
+sources:
+  google_maps:
+    enabled: true
+    priority: 1
+    max_results: 100
+  yelp:
+    enabled: true
+    priority: 2
+    max_results: 75
+  website_scraper:
+    enabled: true
+    priority: 3
+
+enrichment:
+  email_verification: true
+  phone_verification: true
+  social_enrichment: false
+  npi_lookup: true
+
+scoring:
+  weights:
+    has_email: 20
+    has_phone: 20
+    has_website: 15
+    high_ratings: 15
+    has_reviews: 10
+    has_address: 10
+    accepting_patients: 10
+  minimum_score: 40

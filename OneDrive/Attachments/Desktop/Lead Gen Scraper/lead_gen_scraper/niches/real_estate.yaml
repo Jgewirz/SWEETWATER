@@ -1,0 +1,82 @@
+# Real Estate Niche - Agents, brokers, property managers, investors
+slug: real_estate
+name: Real Estate Professionals
+description: Real estate agents, brokers, property managers, investors
+
+search:
+  keywords:
+    - real estate agent
+    - real estate broker
+    - property management
+    - real estate investor
+    - commercial real estate
+    - realty company
+    - home builder
+    - real estate developer
+    - mortgage broker
+    - title company
+  excluded_keywords:
+    - virtual assistant
+    - lead generation
+  business_types:
+    - real estate
+    - property management
+    - mortgage
+    - title
+    - construction
+  locations:
+    - Los Angeles, CA
+    - Miami, FL
+    - New York, NY
+    - Dallas, TX
+    - Phoenix, AZ
+    - Atlanta, GA
+    - Denver, CO
+    - Las Vegas, NV
+
+target_roles:
+  primary:
+    - broker
+    - team leader
+    - owner
+    - managing broker
+  secondary:
+    - senior agent
+    - property manager
+    - investor
+  seniority_levels:
+    - C-Level
+    - Director
+    - Manager
+
+sources:
+  google_maps:
+    enabled: true
+    priority: 1
+    max_results: 100
+  yelp:
+    enabled: true
+    priority: 2
+    max_results: 50
+  linkedin_company:
+    enabled: true
+    priority: 3
+    max_results: 75
+
+enrichment:
+  email_verification: true
+  phone_verification: true
+  social_enrichment: true
+  license_lookup: true
+
+scoring:
+  weights:
+    has_email: 20
+    has_phone: 20
+    has_website: 10
+    has_reviews: 15
+    high_ratings: 10
+    has_linkedin: 10
+    years_experience: 10
+    has_social: 5
+  minimum_score: 35
